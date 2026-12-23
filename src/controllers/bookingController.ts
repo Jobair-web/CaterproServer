@@ -20,9 +20,16 @@ async function loadBooking(id: string): Promise<IBooking> {
   return booking;
 }
 
+function idOf(value: unknown): string {
+  if (value && typeof value === "object" && "_id" in value) {
+    return String((value as { _id: unknown })._id);
+  }
+  return String(value);
+}
+
 function assertCanView(booking: IBooking, userId: string, role: string) {
-  const isCustomer = booking.customerId.toString() === userId;
-  const isManager = booking.managerId.toString() === userId;
+  const isCustomer = idOf(booking.customerId) === userId;
+  const isManager = idOf(booking.managerId) === userId;
   if (!isCustomer && !isManager && role !== "admin") throw forbidden();
 }
 
