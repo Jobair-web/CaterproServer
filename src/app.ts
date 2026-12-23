@@ -15,8 +15,15 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        // Allow non-browser clients (no Origin) and allow-listed origins.
-        if (!origin || env.corsOrigins.includes(origin.replace(/\/+$/, ""))) {
+  // Allow non-browser clients (no Origin), allow-listed origins, and
+  // SSLCommerz gateway form posts (success/fail/cancel callbacks).
+  const clean = origin?.replace(/\/+$/, "");
+  if (
+    !origin ||
+    (clean && env.corsOrigins.includes(clean)) ||
+    clean === "https://sandbox.sslcommerz.com" ||
+    clean === "https://securepay.sslcommerz.com"
+  ) {
           callback(null, true);
         } else {
           callback(new Error(`Origin ${origin} is not allowed by CORS`));
