@@ -143,7 +143,9 @@ export const createManager = asyncHandler(async (req, res) => {
     try {
       signUpRes = await fetch(`${env.clientUrl}/api/auth/sign-up/email`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // BetterAuth validates the Origin header (CSRF protection); without
+        // it this server-side sign-up returns 403 (same fix as in seed.ts).
+        headers: { "Content-Type": "application/json", Origin: env.clientUrl },
         body: JSON.stringify({ name, email: normalizedEmail, password }),
       });
     } catch {
